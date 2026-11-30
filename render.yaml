@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: walletcard-studio
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    envVars:
+      - key: DEBUG
+        value: "false"
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: APPLE_TEAM_ID
+        sync: false
+      - key: APPLE_PASS_TYPE
+        sync: false
+      - key: GOOGLE_CLASS_ID
+        sync: false
+    disk:
+      name: walletcard-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1

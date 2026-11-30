@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+venv/
+.venv/
+certs/*.pem
+certs/*.p12
+certs/*.cer
+certs/*.json
+!certs/.gitkeep
+data/*
+!data/.gitkeep
+data/mp_ipn.log

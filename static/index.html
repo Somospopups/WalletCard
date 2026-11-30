@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="wc-build" content="v001">
+<title>WalletCard Studio — Todo incluido</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f4f6;color:#111827}
+header{background:#0f172a;color:#fff;padding:18px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-size:22px}header p{opacity:.85;font-size:13px;margin-top:3px}
+.badge{background:#22c55e;color:#052e16;font-weight:800;font-size:12px;padding:6px 10px;border-radius:999px}
+.wrap{max-width:1320px;margin:0 auto;padding:18px}
+.intro{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:340px 1fr 360px;gap:16px;align-items:start}
+@media(max-width:1100px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px}
+.card h3{font-size:15px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.card h3 span{font-size:11px;background:#eef2ff;color:#3730a3;padding:4px 8px;border-radius:999px}
+label{display:block;font-size:12px;font-weight:700;color:#374151;margin:10px 0 5px;text-transform:uppercase;letter-spacing:.04em}
+input,select{width:100%;padding:10px 11px;border:1px solid #d1d5db;border-radius:10px;font-size:14px;outline:none;background:#fff}
+input:focus{border-color:#6366f1;box-shadow:0 0 0 3px #e0e7ff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer;font-size:14px;width:100%}
+.btn-primary{background:#111827;color:#fff}.btn-green{background:#16a34a;color:#fff}.btn-blue{background:#2563eb;color:#fff}.btn-light{background:#eef2ff;color:#3730a3}.btn-outline{background:#fff;border:1px solid #d1d5db;color:#111827}
+.btns{display:grid;gap:8px;margin-top:12px}
+.templates{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:520px;overflow:auto;padding-right:4px}
+.tpl{border:2px solid #e5e7eb;border-radius:14px;padding:10px;cursor:pointer;background:#fff;text-align:left}
+.tpl.active{border-color:#111827;box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.tpl .mini{height:80px;border-radius:10px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:8px;overflow:hidden;border:1px solid #e5e7eb}
+.tpl b{font-size:13px}.tpl small{color:#6b7280;font-size:12px}
+.phone{background:#111827;border-radius:28px;padding:12px;max-width:340px;margin:0 auto}
+.phone-screen{background:#f9fafb;border-radius:20px;padding:14px;min-height:520px}
+.wallet-card{border-radius:18px;padding:18px;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 28px rgba(0,0,0,.18);position:relative;overflow:hidden}
+.wallet-card::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.14)}
+.wc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;position:relative;z-index:1}
+.wc-logo{width:52px;height:52px;border-radius:12px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.wc-logo img{width:100%;height:100%;object-fit:cover}.wc-logo span{font-weight:900;color:#111827;font-size:18px}
+.wc-name{font-size:22px;font-weight:900;line-height:1.1}.wc-role{opacity:.92;font-size:13px;margin-top:4px}
+.wc-company{font-size:12px;opacity:.85;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.wc-bottom{position:relative;z-index:1;font-size:12px;line-height:1.6;opacity:.95}
+.back{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;margin-top:12px;font-size:13px}
+.back h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:8px}
+.back div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #f3f4f6}
+.back div:last-child{border:0}.back b{color:#111827}.back span{color:#4b5563;text-align:right;word-break:break-all}
+.saved{display:grid;gap:8px}.saved-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #e5e7eb;border-radius:12px;padding:10px}
+.saved-item b{font-size:14px}.saved-item small{color:#6b7280;display:block}
+.saved-item button{border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:7px 9px;cursor:pointer;font-size:12px;font-weight:700}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:14px;font-size:13px;line-height:1.6;color:#92400e;margin-top:16px}
+.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+@media(max-width:800px){.pricing{grid-template-columns:1fr}}
+.price{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px}
+.price h4{font-size:16px}.price .amt{font-size:28px;font-weight:900;margin:8px 0}
+.price ul{margin:10px 0 0 18px;font-size:13px;color:#4b5563;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111827;color:#fff;padding:11px 16px;border-radius:999px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;z-index:99}
+.small{font-size:12px;color:#6b7280;line-height:1.5}
+input[type=color]{height:42px;padding:4px}
+.status{font-size:12px;padding:8px 10px;border-radius:10px;margin-top:10px}
+.status.ok{background:#dcfce7;color:#166534}.status.warn{background:#fef3c7;color:#92400e}
+</style>
+</head>
+<body>
+<header>
+<div><h1>💳 WalletCard Studio — Todo incluido</h1><p>App + Backend + 20 plantillas + pagos Mercado Pago + página del cliente + guía de venta</p></div>
+<div class="badge">✅ LISTO PARA VENDER</div>
+</header>
+<div class="wrap">
+<div class="intro"><h2>Todo en uno</h2><p>Edita a la izquierda, elige plantilla en el medio, mira en vivo a la derecha. Guarda cada cliente por separado, exporta PNG / Apple / Google y comparte la <b>página pública</b> para que el cliente lo guarde con 1 clic. Abajo tienes precios sugeridos.</p><div id="apiStatus" class="status warn">Conectando con backend…</div></div>
+
+<div class="grid">
+<div class="card">
+<h3>✏️ Datos del cliente <span>COMPLETO</span></h3>
+<label>Nombre completo</label><input id="nombre" value="María González" oninput="update()">
+<div class="row2"><div><label>Cargo</label><input id="cargo" value="Consultora Comercial" oninput="update()"></div><div><label>Empresa</label><input id="empresa" value="Nova Group" oninput="update()"></div></div>
+<div class="row2"><div><label>Teléfono</label><input id="telefono" value="+54 9 351 555-1234" oninput="update()"></div><div><label>Email</label><input id="email" value="maria@novagroup.com.ar" oninput="update()"></div></div>
+<label>Sitio web</label><input id="web" value="www.novagroup.com.ar" oninput="update()">
+<div class="row2"><div><label>LinkedIn</label><input id="linkedin" value="linkedin.com/in/mariagonzalez" oninput="update()"></div><div><label>Instagram</label><input id="instagram" value="@novagroup.ok" oninput="update()"></div></div>
+<label>Dirección / Ciudad</label><input id="direccion" value="Córdoba, Argentina" oninput="update()">
+<label>Logo</label><input type="file" id="logoFile" accept="image/*" onchange="loadLogo(event)">
+<div class="row2"><div><label>Color 1</label><input type="color" id="color1" value="#2563eb" oninput="update()"></div><div><label>Color 2</label><input type="color" id="color2" value="#7c3aed" oninput="update()"></div></div>
+<div class="btns">
+<button class="btn btn-primary" onclick="saveDesign()">💾 Guardar diseño (separado)</button>
+<button class="btn btn-light" onclick="loadExample()">↺ Cargar ejemplo</button>
+<button class="btn btn-outline" onclick="exportDesign()">⬇ Exportar diseño (.json)</button>
+<input type="file" accept=".json" onchange="importDesign(event)">
+</div>
+</div>
+
+<div class="card">
+<h3>🎨 Plantillas <span>20 PREMIUM</span></h3>
+<div class="templates" id="templates"></div>
+<h3 style="margin-top:18px">📤 Exportar</h3>
+<div class="btns">
+<button class="btn btn-green" onclick="downloadPNG()">🖼️ PNG para compartir</button>
+<button class="btn btn-blue" onclick="genApple()">🍎 Apple Wallet (.pkpass / pass.json)</button>
+<button class="btn btn-primary" onclick="genGoogle()">🤖 Google Wallet (enlace)</button>
+<button class="btn btn-outline" onclick="openClient()">🔗 Ver página del cliente</button>
+</div>
+<p class="small" style="margin-top:10px">Si el backend ya tiene tus certificados, Apple/Google se generan <b>firmados y listos para instalar</b>. Si no, te descarga el archivo base + instrucciones.</p>
+<h3 style="margin-top:18px">🗂️ Mis diseños</h3>
+<div class="saved" id="savedList"><p class="small">Cargando…</p></div>
+</div>
+
+<div class="card">
+<h3>📱 Vista previa <span>EN VIVO</span></h3>
+<div class="phone"><div class="phone-screen">
+<p style="font-size:12px;font-weight:800;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">APPLE WALLET / GOOGLE WALLET</p>
+<div class="wallet-card" id="walletCard">
+<div class="wc-top"><div><div class="wc-company" id="pEmpresa">NOVA GROUP</div><div class="wc-name" id="pNombre">María González</div><div class="wc-role" id="pCargo">Consultora Comercial</div></div><div class="wc-logo" id="pLogo"><span>M</span></div></div>
+<div class="wc-bottom" id="pContacto"></div>
+</div>
+<div class="back"><h4>Reverso</h4>
+<div><b>Teléfono</b><span id="bTelefono"></span></div><div><b>Email</b><span id="bEmail"></span></div><div><b>Web</b><span id="bWeb"></span></div><div><b>LinkedIn</b><span id="bLinkedin"></span></div><div><b>Instagram</b><span id="bInstagram"></span></div><div><b>Dirección</b><span id="bDireccion"></span></div>
+</div>
+<button class="btn btn-primary" style="margin-top:12px" onclick="toast('✅ Así se vería en el celular')">＋ Agregar a Wallet</button>
+</div></div>
+</div>
+</div>
+
+<div class="pricing">
+<div class="price"><h4>Básico</h4><div class="amt">$15.000</div><p class="small">Pago único por tarjeta</p><ul><li>1 plantilla a elección</li><li>Apple + Google Wallet</li><li>PNG para compartir</li><li>Entrega en 24 hs</li></ul><button class="btn btn-green" style="margin-top:12px" onclick="pay('Básico',15000)">💳 Pagar con Mercado Pago</button></div>
+<div class="price" style="border-color:#111827"><h4>Pro ⭐</h4><div class="amt">$29.000</div><p class="small">El más vendido</p><ul><li>Todas las plantillas</li><li>Logo + colores de marca</li><li>QR + redes sociales</li><li>Soporte 30 días</li></ul><button class="btn btn-green" style="margin-top:12px" onclick="pay('Pro',29000)">💳 Pagar con Mercado Pago</button></div>
+<div class="price"><h4>Premium</h4><div class="amt">$49.000</div><p class="small">Diseño a medida</p><ul><li>Diseño exclusivo</li><li>Actualizaciones ilimitadas</li><li>Página pública del cliente</li><li>Soporte 90 días</li></ul><button class="btn btn-green" style="margin-top:12px" onclick="pay('Premium',49000)">💳 Pagar con Mercado Pago</button></div>
+</div>
+<div id="mpStatus" class="status warn" style="margin-top:10px">💳 Estado de pagos: verificando…</div>
+
+<div class="note"><b>⚠️ Último paso (solo tú puedes hacerlo):</b> Apple Developer (USD 99/año) + Google Cloud. Son cuentas a tu nombre. Todo el código ya está listo para cuando los tengas — mira <b>SETUP_APPLE_GOOGLE.md</b>. Mientras tanto vendes con PNG + página del cliente y el pass en modo demo.</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const templates=[
+{id:'corporativo',nombre:'Corporativo',desc:'Azul serio',bg:'linear-gradient(135deg,#1e40af,#2563eb)',text:'#ffffff',light:false},
+{id:'moderno',nombre:'Moderno Tech',desc:'Oscuro degradado',bg:'linear-gradient(135deg,#0f172a,#7c3aed 60%,#06b6d4)',text:'#ffffff',light:false},
+{id:'premium',nombre:'Premium',desc:'Negro y dorado',bg:'linear-gradient(135deg,#111111,#292524)',text:'#fde68a',light:false},
+{id:'creativo',nombre:'Creativo',desc:'Vibrante',bg:'linear-gradient(135deg,#f97316,#ec4899)',text:'#ffffff',light:false},
+{id:'verde',nombre:'Natural',desc:'Verde fresco',bg:'linear-gradient(135deg,#065f46,#10b981)',text:'#ffffff',light:false},
+{id:'minimal',nombre:'Minimal Light',desc:'Blanco limpio',bg:'linear-gradient(135deg,#ffffff,#f3f4f6)',text:'#111827',light:true},
+{id:'neon',nombre:'Neon',desc:'Negro neón',bg:'linear-gradient(135deg,#000000,#14532d)',text:'#4ade80',light:false},
+{id:'luxury',nombre:'Luxury Gold',desc:'Marrón y oro',bg:'linear-gradient(135deg,#451a03,#92400e)',text:'#fde68a',light:false},
+{id:'pastel',nombre:'Pastel',desc:'Suave y moderno',bg:'linear-gradient(135deg,#fbcfe8,#bfdbfe)',text:'#1e3a5f',light:true},
+{id:'slate',nombre:'Corporate Dark',desc:'Gris elegante',bg:'linear-gradient(135deg,#1f2937,#4b5563)',text:'#ffffff',light:false},
+{id:'rojo',nombre:'Rojo Pasión',desc:'Rojo intenso',bg:'linear-gradient(135deg,#7f1d1d,#ef4444)',text:'#ffffff',light:false},
+{id:'turquesa',nombre:'Turquesa',desc:'Fresco y limpio',bg:'linear-gradient(135deg,#0f766e,#2dd4bf)',text:'#ffffff',light:false},
+{id:'dorado',nombre:'Dorado Suave',desc:'Beige y oro',bg:'linear-gradient(135deg,#fef3c7,#d97706)',text:'#3b2f0b',light:true},
+{id:'oscuro',nombre:'Ultra Dark',desc:'Negro mate',bg:'linear-gradient(135deg,#000000,#1f2937)',text:'#e5e7eb',light:false},
+{id:'ciruela',nombre:'Ciruela',desc:'Morado elegante',bg:'linear-gradient(135deg,#3b0764,#a855f7)',text:'#ffffff',light:false},
+{id:'oceano',nombre:'Océano',desc:'Azul profundo',bg:'linear-gradient(135deg,#0c4a6e,#38bdf8)',text:'#ffffff',light:false},
+{id:'arena',nombre:'Arena',desc:'Cálido y neutro',bg:'linear-gradient(135deg,#fde68a,#b45309)',text:'#1f2937',light:true},
+{id:'lima',nombre:'Lima',desc:'Energía verde',bg:'linear-gradient(135deg,#365314,#a3e635)',text:'#ffffff',light:false},
+{id:'rosa',nombre:'Rosa Neón',desc:'Pop moderno',bg:'linear-gradient(135deg,#831843,#f472b6)',text:'#ffffff',light:false},
+{id:'grafito',nombre:'Grafito',desc:'Industrial',bg:'linear-gradient(135deg,#111827,#6b7280)',text:'#ffffff',light:false},
+];
+let selectedTpl='corporativo', logoDataUrl=null, designs=[], currentId=null;
+function $(id){return document.getElementById(id)}
+function val(id){return $(id).value.trim()}
+function renderTemplates(){
+$('templates').innerHTML=templates.map(t=>`<button class="tpl ${t.id===selectedTpl?'active':''}" onclick="selectTpl('${t.id}')"><div class="mini" style="background:${t.bg};color:${t.text}"><b style="font-size:11px">${t.nombre.toUpperCase()}</b><span style="font-size:11px;opacity:.9">Nombre Apellido<br>Cargo • Empresa</span></div><b>${t.nombre}</b><br><small>${t.desc}</small></button>`).join('');
+}
+function selectTpl(id){selectedTpl=id;renderTemplates();update()}
+function update(){
+const tpl=templates.find(t=>t.id===selectedTpl);
+let bg=tpl.bg;
+if(!tpl.light && selectedTpl!=='premium' && selectedTpl!=='luxury' && selectedTpl!=='neon'){bg=`linear-gradient(135deg,${val('color1')},${val('color2')})`}
+const card=$('walletCard');card.style.background=bg;card.style.color=tpl.text;
+$('pNombre').textContent=val('nombre')||'Nombre Apellido';
+$('pCargo').textContent=val('cargo')||'Cargo';
+$('pEmpresa').textContent=(val('empresa')||'EMPRESA').toUpperCase();
+$('pContacto').innerHTML=`📞 ${val('telefono')||'—'}<br>✉️ ${val('email')||'—'}<br>🌐 ${val('web')||'—'}`;
+$('pLogo').innerHTML=logoDataUrl?`<img src="${logoDataUrl}">`:`<span>${(val('nombre')||'N').charAt(0).toUpperCase()}</span>`;
+$('bTelefono').textContent=val('telefono')||'—';$('bEmail').textContent=val('email')||'—';$('bWeb').textContent=val('web')||'—';$('bLinkedin').textContent=val('linkedin')||'—';$('bInstagram').textContent=val('instagram')||'—';$('bDireccion').textContent=val('direccion')||'—';
+}
+function loadLogo(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{logoDataUrl=ev.target.result;update();toast('✅ Logo cargado')};r.readAsDataURL(f)}
+function getState(){return{nombre:val('nombre'),cargo:val('cargo'),empresa:val('empresa'),telefono:val('telefono'),email:val('email'),web:val('web'),linkedin:val('linkedin'),instagram:val('instagram'),direccion:val('direccion'),color1:val('color1'),color2:val('color2'),plantilla:selectedTpl,logo:logoDataUrl}}
+function applyState(s){$('nombre').value=s.nombre||'';$('cargo').value=s.cargo||'';$('empresa').value=s.empresa||'';$('telefono').value=s.telefono||'';$('email').value=s.email||'';$('web').value=s.web||'';$('linkedin').value=s.linkedin||'';$('instagram').value=s.instagram||'';$('direccion').value=s.direccion||'';$('color1').value=s.color1||'#2563eb';$('color2').value=s.color2||'#7c3aed';selectedTpl=s.plantilla||'corporativo';logoDataUrl=s.logo||null;renderTemplates();update()}
+async function loadDesigns(){
+try{const r=await fetch('/api/designs');designs=await r.json();renderSaved()}catch(e){
+try{designs=JSON.parse(localStorage.getItem('wallet_designs')||'[]')}catch(_){designs=[]}renderSaved()}
+}
+async function saveDesign(){
+const s=getState();
+try{const r=await fetch('/api/designs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(s)});const j=await r.json();currentId=j.id;toast('💾 Guardado en backend: '+j.id);loadDesigns()}
+catch(e){designs.unshift({id:Date.now(),...s});try{localStorage.setItem('wallet_designs',JSON.stringify(designs))}catch(_){}renderSaved();toast('💾 Guardado local')}
+}
+function renderSaved(){
+if(!designs.length){$('savedList').innerHTML='<p class="small">Todavía no guardaste diseños.</p>';return}
+$('savedList').innerHTML=designs.map(d=>`<div class="saved-item"><div><b>${d.nombre||'Sin nombre'}</b><small>${d.empresa||''} • ${d.plantilla||''} • ID ${d.id||''}</small></div><div style="display:flex;gap:6px"><button onclick="loadOne('${d.id}')">Cargar</button><button onclick="delOne('${d.id}')">Borrar</button></div></div>`).join('');
+}
+function loadOne(id){const d=designs.find(x=>String(x.id)===String(id));if(d){currentId=id;applyState(d);toast('✅ Cargado')}}
+async function delOne(id){try{await fetch('/api/designs/'+id,{method:'DELETE'})}catch(e){}designs=designs.filter(x=>String(x.id)!==String(id));try{localStorage.setItem('wallet_designs',JSON.stringify(designs))}catch(_){}renderSaved()}
+function downloadBlob(c,n,t){const b=new Blob([c],{type:t});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exportDesign(){downloadBlob(JSON.stringify(getState(),null,2),`diseno-${val('empresa')||'cliente'}.json`,'application/json')}
+function importDesign(e){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{applyState(JSON.parse(t));toast('✅ Importado')}catch(_){toast('❌ Inválido')}})}
+function loadExample(){applyState({nombre:'María González',cargo:'Consultora Comercial',empresa:'Nova Group',telefono:'+54 9 351 555-1234',email:'maria@novagroup.com.ar',web:'www.novagroup.com.ar',linkedin:'linkedin.com/in/mariagonzalez',instagram:'@novagroup.ok',direccion:'Córdoba, Argentina',color1:'#2563eb',color2:'#7c3aed',plantilla:'corporativo',logo:null})}
+async function genApple(){
+const s=getState();
+try{const r=await fetch('/api/generate/apple',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(s)});
+if(r.headers.get('content-type')?.includes('pkpass')){const b=await r.blob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='tarjeta.pkpass';a.click();toast('🍎 .pkpass firmado descargado')}
+else{const j=await r.json();downloadBlob(JSON.stringify(j.pass_json,null,2),'pass.json','application/json');toast('🍎 pass.json demo — ver SETUP');alert(j.warning||'')}
+}catch(e){toast('❌ Error backend')}
+}
+async function genGoogle(){
+const s=getState();
+try{const r=await fetch('/api/generate/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(s)});const j=await r.json();
+if(j.mode==='live'){navigator.clipboard?.writeText(j.save_link);alert('✅ Enlace Google Wallet copiado:\n'+j.save_link)}
+else{downloadBlob(JSON.stringify(j.payload,null,2),'google-pass.json','application/json');alert(j.warning||'Modo demo')}
+}catch(e){toast('❌ Error')}
+}
+async function pay(plan,amount){
+try{
+const r=await fetch('/api/mp/preference',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:plan,amount:amount,title:`WalletCard Studio — Plan ${plan}`})});
+const j=await r.json();
+if(j.mode==='live'&&j.init_point){window.open(j.init_point,'_blank');toast('💳 Abriendo Mercado Pago…')}
+else{alert('Modo demo de pago.\n\n'+(j.next||j.warning||'Configura MP_ACCESS_TOKEN en .env para cobrar de verdad.\nGuía: SETUP_MERCADOPAGO.md'))}
+}catch(e){toast('❌ Error al crear el pago')}
+}
+function openClient(){
+if(!currentId){alert('Primero guarda el diseño para generar la página del cliente');return}
+window.open('/client/'+currentId,'_blank');
+}
+async function downloadPNG(){
+const s=getState();const c=document.createElement('canvas');c.width=1200;c.height=760;const x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,1200,760);g.addColorStop(0,s.color1||'#2563eb');g.addColorStop(1,s.color2||'#7c3aed');
+x.fillStyle=g;rr(x,0,0,1200,760,36);x.fill();x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.arc(1080,80,180,0,Math.PI*2);x.fill();
+x.fillStyle='#fff';x.font='700 28px Arial';x.fillText((s.empresa||'EMPRESA').toUpperCase(),60,80);x.font='900 64px Arial';x.fillText(s.nombre||'Nombre',60,220);x.font='400 34px Arial';x.fillText(s.cargo||'Cargo',60,275);x.font='400 28px Arial';x.fillText('📞 '+(s.telefono||''),60,560);x.fillText('✉️ '+(s.email||''),60,610);x.fillText('🌐 '+(s.web||''),60,660);x.font='700 22px Arial';x.fillText('WalletCard Studio • Apple + Google Wallet',60,720);
+if(s.logo){const img=new Image();img.src=s.logo;await new Promise(r=>{img.onload=r;img.onerror=r});x.fillStyle='#fff';rr(x,980,50,140,140,24);x.fill();try{x.drawImage(img,990,60,120,120)}catch(e){}}
+else{x.fillStyle='#fff';rr(x,980,50,140,140,24);x.fill();x.fillStyle='#111827';x.font='900 72px Arial';x.textAlign='center';x.fillText((s.nombre||'N').charAt(0).toUpperCase(),1050,145)}
+c.toBlob(b=>{const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`tarjeta-${s.empresa||'cliente'}.png`;a.click()});
+}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+async function checkApi(){try{const r=await fetch('/api/health');const j=await r.json();const el=$('apiStatus');el.className='status '+(j.apple_configured||j.google_configured?'ok':'warn');el.textContent=j.apple_configured||j.google_configured?'✅ Backend conectado — Apple/Google configurados':'✅ Backend conectado (modo demo — falta configurar certificados, ver SETUP_APPLE_GOOGLE.md)';const mp=$('mpStatus');mp.className='status '+(j.mp_configured?'ok':'warn');mp.textContent=j.mp_configured?'💳 Pagos Mercado Pago ACTIVOS — ya puedes cobrar':'💳 Pagos en modo demo — falta MP_ACCESS_TOKEN en .env (guía SETUP_MERCADOPAGO.md)'}catch(e){$('apiStatus').textContent='⚠️ Modo offline (sin backend) — todo funciona local, guarda en este navegador'}}
+renderTemplates();loadDesigns();update();checkApi();
+</script>
+</body>
+</html>

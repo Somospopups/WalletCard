@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi tarjeta profesional</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0f172a;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{width:100%;max-width:420px;text-align:center}
+.card{border-radius:22px;padding:22px;min-height:230px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;box-shadow:0 20px 50px rgba(0,0,0,.4);margin:16px 0}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.logo{width:56px;height:56px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#111827;font-weight:900;font-size:22px}
+.logo img{width:100%;height:100%;object-fit:cover}
+.name{font-size:26px;font-weight:900;line-height:1.1}
+.role{opacity:.9;margin-top:4px}
+.company{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:700}
+.contact{font-size:13px;line-height:1.7;opacity:.95}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;border:0;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px;text-decoration:none;text-align:center}
+.btn-apple{background:#fff;color:#111827}
+.btn-google{background:#22c55e;color:#052e16}
+.btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+.info{background:rgba(255,255,255,.08);border-radius:14px;padding:14px;text-align:left;font-size:13px;line-height:1.8;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="box">
+<p style="opacity:.8;font-size:13px">TARJETA PROFESIONAL DIGITAL</p>
+<div class="card" id="card">
+<div class="top"><div><div class="company" id="empresa"></div><div class="name" id="nombre"></div><div class="role" id="cargo"></div></div><div class="logo" id="logo"></div></div>
+<div class="contact" id="contact"></div>
+</div>
+<button class="btn btn-apple" onclick="addApple()">🍎 Agregar a Apple Wallet</button>
+<button class="btn btn-google" onclick="addGoogle()">🤖 Agregar a Google Wallet</button>
+<button class="btn btn-ghost" onclick="downloadPNG()">🖼️ Descargar imagen</button>
+<div class="info" id="info"></div>
+<p style="opacity:.6;font-size:12px;margin-top:12px">Hecho con WalletCard Studio</p>
+</div>
+<script>
+const id = location.pathname.split('/').pop();
+let D=null;
+async function load(){
+  const r=await fetch('/api/client/'+id); D=await r.json();
+  document.getElementById('nombre').textContent=D.nombre||'';
+  document.getElementById('cargo').textContent=D.cargo||'';
+  document.getElementById('empresa').textContent=(D.empresa||'').toUpperCase();
+  document.getElementById('contact').innerHTML=`📞 ${D.telefono||''}<br>✉️ ${D.email||''}<br>🌐 ${D.web||''}`;
+  document.getElementById('logo').innerHTML=D.logo?`<img src="${D.logo}">`:(D.nombre||'N').charAt(0).toUpperCase();
+  document.getElementById('card').style.background=`linear-gradient(135deg,${D.color1||'#2563eb'},${D.color2||'#7c3aed'})`;
+  document.getElementById('info').innerHTML=`<b>Contacto</b><br>Tel: ${D.telefono||'—'}<br>Email: ${D.email||'—'}<br>Web: ${D.web||'—'}<br>LinkedIn: ${D.linkedin||'—'}<br>Instagram: ${D.instagram||'—'}<br>Dirección: ${D.direccion||'—'}`;
+}
+async function addApple(){
+  const r=await fetch('/api/generate/apple',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(D)});
+  if(r.headers.get('content-type')?.includes('pkpass')){const b=await r.blob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='tarjeta.pkpass';a.click()}
+  else{const j=await r.json();alert('Modo demo: '+(j.warning||'pass.json generado'))}
+}
+async function addGoogle(){
+  const r=await fetch('/api/generate/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(D)});
+  const j=await r.json();
+  if(j.mode==='live'){location.href=j.save_link}else{alert('Modo demo: '+(j.warning||'payload generado'))}
+}
+function downloadPNG(){
+  const c=document.createElement('canvas');c.width=1200;c.height=760;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,1200,760);g.addColorStop(0,D.color1||'#2563eb');g.addColorStop(1,D.color2||'#7c3aed');
+  x.fillStyle=g;x.fillRect(0,0,1200,760);x.fillStyle='#fff';x.font='900 64px Arial';x.fillText(D.nombre||'',60,220);x.font='400 34px Arial';x.fillText(D.cargo||'',60,275);x.font='400 28px Arial';x.fillText('📞 '+(D.telefono||''),60,560);x.fillText('✉️ '+(D.email||''),60,610);
+  c.toBlob(b=>{const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='tarjeta.png';a.click()});
+}
+load();
+</script>
+</body>
+</html>
