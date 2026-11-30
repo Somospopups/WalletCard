@@ -13,7 +13,7 @@ from flask_cors import CORS
 app = Flask(__name__, static_folder='static', static_url_path='/static')
 CORS(app)
 
-VERSION = 'v002 · 30/11/2026'
+VERSION = 'v004 · 30/11/2026'
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, 'data')
 CERTS_DIR = os.path.join(BASE_DIR, 'certs')
@@ -43,7 +43,7 @@ APPLE_KEY_PEM = cfg('APPLE_KEY_PEM', 'certs/pass_key.pem')
 APPLE_WWDR_PEM = cfg('APPLE_WWDR_PEM', 'certs/wwdr.pem')
 GOOGLE_SA_FILE = cfg('GOOGLE_SERVICE_ACCOUNT_FILE', 'certs/google-service-account.json')
 GOOGLE_CLASS_ID = cfg('GOOGLE_CLASS_ID', 'TU_CLASE_ID')
-GOOGLE_ISSUER = cfg('GOOGLE_ISSUER', '')
+GOOGLE_ISSUER_ID = cfg('GOOGLE_ISSUER_ID', '')
 
 def load_db():
     if not os.path.exists(DB_FILE):
@@ -117,41 +117,71 @@ def try_sign_pkpass(pass_dict):
     except Exception as e:
         return None, f"Error al firmar: {e}"
 
+def _google_issuer():
+    issuer = GOOGLE_ISSUER_ID or cfg('GOOGLE_CLASS_ID', '')
+    if not issuer or issuer.startswith('TU_'):
+        p = os.path.join(BASE_DIR, 'certs', 'issuer_id.txt')
+        if os.path.exists(p):
+            issuer = open(p, encoding='utf-8').read().strip()
+    return issuer or ''
+
 def build_google_payload(d):
+    issuer = _google_issuer()
+    class_id = f"{issuer}.tarjeta-personal" if issuer else "demo.tarjeta-personal"
+    obj_id = f"{class_id}.{uuid.uuid4().hex[:10]}"
+    color = (d.get('color1') or '#2563eb').lstrip('#')
+    web = d.get('web') or ''
+    if web and not web.startswith('http'):
+        web = 'https://' + web
+    def loc(v):
+        return {"defaultValue": {"language": "es", "value": v or ''}}
     return {
-        "genericPass": {
-            "id": f"{GOOGLE_CLASS_ID}.{uuid.uuid4().hex[:8]}" if GOOGLE_CLASS_ID!="TU_CLASE_ID" else f"TU_PASS_ID_{int(time.time())}",
-            "classId": GOOGLE_CLASS_ID,
-            "genericType": "GENERIC",
-            "cardBackgroundColor": "#" + (d.get('color1') or "#2563eb").replace("#",""),
-            "texts": {
-                "header": "Tarjeta profesional",
-                "subheader": d.get('empresa') or "",
-                "primaryValue": d.get('nombre') or "",
-                "secondaryValue": d.get('cargo') or ""
-            },
-            "barcode": {"type":"QR_CODE","value": d.get('telefono') or d.get('email') or ""},
-            "links": [{"uri": ("https://"+d.get('web','').replace("https://","")) if d.get('web') else "https://example.com", "description":"Web"}]
-        }
+        "genericClasses": [
+            {"id": class_id, "issuerName": d.get('empresa') or 'Tarjeta Profesional'}
+        ],
+        "genericObjects": [
+            {
+                "id": obj_id,
+                "classId": class_id,
+                "state": "ACTIVE",
+                "hexBackgroundColor": "#" + color,
+                "cardTitle": loc(d.get('empresa') or 'Tarjeta Profesional'),
+                "header": loc(d.get('nombre')),
+                "subheader": loc(d.get('cargo')),
+                "textModulesData": [
+                    {"id": "contacto", "header": "CONTACTO",
+                     "body": f"Tel: {d.get('telefono','')}\nEmail: {d.get('email','')}\nWeb: {d.get('web','')}"},
+                    {"id": "redes", "header": "REDES",
+                     "body": f"LinkedIn: {d.get('linkedin','')}\nInstagram: {d.get('instagram','')}"},
+                    {"id": "direccion", "header": "DIRECCIÓN", "body": d.get('direccion','')}
+                ],
+                "barcode": {"type": "QR_CODE", "value": d.get('telefono') or d.get('email') or 'contacto'},
+                "links": ([{"uri": web, "description": "Web"}] if web else [])
+            }
+        ]
     }
 
 def try_google_jwt(payload):
-    if not os.path.exists(os.path.join(BASE_DIR, GOOGLE_SA_FILE)):
-        return None, "Falta certs/google-service-account.json. Revisa SETUP_APPLE_GOOGLE.md"
+    sa_path = os.path.join(BASE_DIR, GOOGLE_SA_FILE)
+    if not os.path.exists(sa_path):
+        return None, "Falta certs/google-service-account.json. Ejecuta PASO1-configurar-google.bat"
+    if not _google_issuer():
+        return None, "Falta tu Issuer ID. Ejecuta PASO1-configurar-google.bat"
     try:
         import jwt as pyjwt
-        sa = json.load(open(os.path.join(BASE_DIR, GOOGLE_SA_FILE), encoding='utf-8'))
+        sa = json.load(open(sa_path, encoding='utf-8'))
         now = datetime.now(timezone.utc)
         claims = {
             "iss": sa.get("client_email"),
             "aud": "google",
-            "typ": "jwt",
-            "exp": int((now+timedelta(hours=1)).timestamp()),
+            "origins": [],
+            "typ": "savetowallet",
             "iat": int(now.timestamp()),
+            "exp": int((now + timedelta(hours=1)).timestamp()),
             "payload": payload
         }
         token = pyjwt.encode(claims, sa.get("private_key"), algorithm="RS256")
-        return f"https://wallet.google.com/gp/v/savepass/{token}", None
+        return f"https://pay.google.com/gp/v/save/{token}", None
     except ImportError:
         return None, "Falta librería PyJWT (pip install PyJWT cryptography). Revisa requirements.txt"
     except Exception as e:

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi tarjeta en el celular — Paso a paso</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#f1f5f9;min-height:100vh;padding:20px 14px;font-size:18px}
+.wrap{max-width:640px;margin:0 auto}
+.top{text-align:center;margin-bottom:18px}
+.top h1{font-size:24px}
+.top p{color:#94a3b8;font-size:15px;margin-top:4px}
+.prog{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.prog .lbl{font-size:15px;font-weight:800;color:#93c5fd;margin-bottom:8px}
+.track{height:10px;background:#0f172a;border-radius:99px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#3b82f6,#22c55e);border-radius:99px;width:0;transition:width .3s}
+.screen{display:none;background:#1e293b;border:1px solid #334155;border-radius:18px;padding:24px 20px}
+.screen.on{display:block}
+.screen h2{font-size:22px;margin-bottom:12px;line-height:1.3}
+.lead{font-size:18px;line-height:1.65;color:#cbd5e1;margin-bottom:16px}
+.lead b{color:#fff}
+.big{display:block;width:100%;text-align:center;border:0;border-radius:14px;padding:20px 18px;font-size:20px;font-weight:900;cursor:pointer;margin:14px 0;text-decoration:none}
+.big-blue{background:#3b82f6;color:#fff}
+.big-green{background:#22c55e;color:#052e16}
+.big-gray{background:#334155;color:#e2e8f0}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.field{width:100%;padding:18px 16px;border:2px solid #475569;border-radius:14px;background:#0f172a;color:#fff;font-size:22px;text-align:center;letter-spacing:.05em;outline:none;margin-top:6px}
+.field:focus{border-color:#3b82f6}
+.file{width:100%;padding:16px;border:2px dashed #475569;border-radius:14px;background:#0f172a;color:#e2e8f0;font-size:16px;cursor:pointer;margin-top:6px}
+.file::file-selector-button{background:#3b82f6;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:800;margin-right:14px;cursor:pointer}
+.lbl{display:block;font-size:15px;font-weight:800;color:#93c5fd;text-transform:uppercase;letter-spacing:.06em;margin-top:14px}
+.check{display:flex;gap:12px;align-items:flex-start;background:#0f172a;border:1px solid #334155;border-radius:14px;padding:16px;margin-top:14px;cursor:pointer}
+.check input{width:26px;height:26px;flex-shrink:0;margin-top:2px;accent-color:#22c55e}
+.check span{font-size:17px;line-height:1.5}
+.hint{background:#1e3a5f;border:1px solid #1d4ed8;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.6;color:#bfdbfe;margin-top:12px}
+.warn{background:#422006;border:1px solid #a16207;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.6;color:#fde68a;margin-top:12px}
+.status{display:none;font-size:16px;font-weight:700;padding:12px 14px;border-radius:12px;margin-top:12px}
+.status.ok{display:block;background:#052e16;color:#4ade80;border:1px solid #166534}
+.status.err{display:block;background:#450a0a;color:#f87171;border:1px solid #991b1b}
+.email\boxed{background:#0f172a;border:1px dashed #f59e0b;border-radius:12px;padding:14px;font-family:monospace;font-size:15px;color:#fbbf24;word-break:break-all;margin-top:10px}
+.mini{font-size:14px;color:#94a3b8;line-height:1.6;margin-top:10px}
+.help{position:fixed;left:0;right:0;bottom:0;background:#7c2d12;color:#fed7aa;text-align:center;font-size:15px;font-weight:700;padding:10px}
+.nav{display:flex;gap:10px;margin-top:18px}
+.nav button{flex:1;border:0;border-radius:12px;padding:16px;font-size:17px;font-weight:800;cursor:pointer}
+.nav .back{background:#334155;color:#e2e8f0}
+.nav .next{background:#3b82f6;color:#fff}
+.nav .next:disabled{opacity:.4;cursor:not-allowed}
+.preview{border-radius:16px;padding:18px;min-height:140px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;box-shadow:0 12px 28px rgba(0,0,0,.35);margin-top:14px}
+.pv-name{font-size:22px;font-weight:900}.pv-role{opacity:.9;font-size:13px;margin-top:3px}
+.pv-co{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.pv-contact{font-size:12px;opacity:.95;line-height:1.6}
+.link\boxed{background:#052e16;border:1px solid #166534;border-radius:12px;padding:14px;word-break:break-all;font-family:monospace;font-size:12px;color:#4ade80;margin-top:12px;display:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+input.txt,textarea.txt{width:100%;padding:14px 12px;border:1px solid #475569;border-radius:10px;background:#0f172a;color:#f1f5f9;font-size:17px;outline:none}
+input.txt:focus{border-color:#3b82f6}
+.clbl{display:block;font-size:13px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin:12px 0 4px}
+.toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#f8fafc;color:#0f172a;padding:12px 20px;border-radius:999px;font-size:16px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;z-index:99}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<h1>💳 Mi tarjeta en el celular</h1>
+<p>Son <b>5 pasos</b>. Se hace una sola vez. Tarda unos 10 minutos.</p>
+</div>
+
+<div class="prog">
+<div class="lbl" id="progLbl">Para empezar</div>
+<div class="track"><div class="fill" id="progFill"></div></div>
+</div>
+
+<!-- 0 · BIENVENIDA -->
+<section class="screen on" id="sc0">
+<h2>👋 ¡Hola! Vamos juntos</h2>
+<p class="lead">Te voy a pedir <b>4 cosas a Google</b> (gratis, una sola vez) y después cargás <b>tu tarjeta</b>.<br><br>
+Cada pantalla tiene <b>un solo botón</b>. Tocás, hacés lo que dice, y volvés acá.</p>
+<div class="hint">🆘 ¿Algo no sale? Sacale una <b>foto a la pantalla</b> y mandámela. La resolvemos juntos.</div>
+<button class="big big-green" onclick="go(1)">▶ EMPEZAR</button>
+</section>
+
+<!-- 1 · NÚMERO -->
+<section class="screen" id="sc1">
+<h2>1️⃣ Decile a Google quién sos</h2>
+<p class="lead">Tocá el botón de abajo. Se abre Google en otra pestaña.<br><br>
+1. Si te pide, <b>entrá con tu Gmail</b> y aceptá lo que te pida.<br>
+2. Si te pide un nombre de negocio, <b>poné tu nombre</b> y listo.<br>
+3. En el menú de la izquierda tocá <b>Google Wallet API</b>.<br>
+4. Arriba de todo hay un <b>número de 18 dígitos</b> (SOLO números, sin letras). Copialo.</p>
+<div class="hint">Así se ve: <b>3388000000023066256</b> — solo dígitos. Si ves letras, es otro código, seguí buscando.</div>
+<a class="big big-blue" href="https://pay.google.com/business/console" target="_blank" rel="noopener">🔗 ABRIR LA PÁGINA DE GOOGLE</a>
+<label class="lbl">Pegá acá ese número</label>
+<input class="field" id="issuer" inputmode="numeric" placeholder=".................." autocomplete="off">
+<div class="status" id="st1"></div>
+<div class="nav"><button class="back" onclick="go(0)">⬅ Atrás</button><button class="next" id="nx1" disabled onclick="go(2)">Siguiente ➡</button></div>
+</section>
+
+<!-- 2 · ENCENDER -->
+<section class="screen" id="sc2">
+<h2>2️⃣ Encender Google Wallet</h2>
+<p class="lead">Otra pestaña. Esta es corta:<br><br>
+1. Si te pide <b>crear un proyecto</b>: poné "tarjeta" y crealo.<br>
+2. Después tocá el botón azul que dice <b>Enable</b> (o <b>Habilitar</b>).<br>
+3. ¡Listo esa parte!</p>
+<a class="big big-blue" href="https://console.cloud.google.com/apis/library/walletobjects.googleapis.com" target="_blank" rel="noopener">🔗 ABRIR LA PÁGINA DE GOOGLE</a>
+<label class="check"><input type="checkbox" id="ck2" onchange="gate()"><span>✅ Ya toqué Enable (o Habilitar) — o no me pidió nada</span></label>
+<div class="status" id="st2"></div>
+<div class="nav"><button class="back" onclick="go(1)">⬅ Atrás</button><button class="next" id="nx2" disabled onclick="go(3)">Siguiente ➡</button></div>
+</section>
+
+<!-- 3 · CLAVE -->
+<section class="screen" id="sc3">
+<h2>3️⃣ Bajar la clave secreta</h2>
+<p class="lead">Esta tiene varios clics, pero es de una vez. Seguí los numeritos:</p>
+<div class="hint">
+<b>1.</b> Si te pide crear un proyecto: poné "tarjeta" y crealo.<br>
+<b>2.</b> Tocá <b>Create Service Account</b> (Crear cuenta de servicio).<br>
+<b>3.</b> En Nombre escribí: <b>firma</b> → Tocá Crear → después <b>Done</b> (Listo).<br>
+<b>4.</b> Entrá a esa cuenta que creaste (hacé clic en ella).<br>
+<b>5.</b> Andá a la pestaña <b>CLAVES</b> (Keys) → <b>Agregar clave</b> → <b>Crear clave nueva</b> → elegí <b>JSON</b>.<br>
+<b>6.</b> Se descarga un archivo. Volvé acá y seleccionalo abajo.
+</div>
+<a class="big big-blue" href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank" rel="noopener">🔗 ABRIR LA PÁGINA DE GOOGLE</a>
+<label class="lbl">Seleccioná el archivo que se descargó</label>
+<input type="file" class="file" id="saFile" accept=".json,application/json">
+<div class="emailbox" id="saEmail" style="display:none"></div>
+<div class="status" id="st3"></div>
+<div class="nav"><button class="back" onclick="go(2)">⬅ Atrás</button><button class="next" id="nx3" disabled onclick="go(4)">Siguiente ➡</button></div>
+</section>
+
+<!-- 4 · PERMISO -->
+<section class="screen" id="sc4">
+<h2>4️⃣ Darle permiso al ayudante</h2>
+<p class="lead">Google necesita autorizar a ese "robot" que acá abajo. Son 4 clics:</p>
+<div class="hint">
+<b>1.</b> Abrí la página de Google (botón de abajo).<br>
+<b>2.</b> En el menú de la izquierda, tocá <b>Users</b> (Usuarios).<br>
+<b>3.</b> Tocá <b>Invite a user</b> → pegá el email de abajo.<br>
+<b>4.</b> En Access level elegí <b>Developer</b> → Tocá <b>Invite</b>.
+</div>
+<a class="big big-blue" href="https://pay.google.com/business/console" target="_blank" rel="noopener">🔗 ABRIR LA PÁGINA DE GOOGLE</a>
+<label class="lbl">Este es el email que tenés que pegar</label>
+<div class="emailbox" id="inviteEmail">Primero completá el paso anterior</div>
+<button class="big big-gray" style="font-size:16px;padding:14px" onclick="copyEmail()">📋 COPIAR ESE EMAIL</button>
+<label class="check"><input type="checkbox" id="ck4" onchange="gate()"><span>✅ Ya lo invité como Developer</span></label>
+<div class="status" id="st4"></div>
+<div class="nav"><button class="back" onclick="go(3)">⬅ Atrás</button><button class="next" id="nx4" disabled onclick="go(5)">Siguiente ➡</button></div>
+</section>
+
+<!-- 5 · TARJETA -->
+<section class="screen" id="sc5">
+<h2>5️⃣ Tu tarjeta</h2>
+<p class="lead">Completá tus datos. Mirá cómo se va armando abajo.</p>
+<div class="row2">
+<div><span class="clbl">Tu nombre</span><input class="txt" id="nombre" placeholder="Ej: María González"></div>
+<div><span class="clbl">Tu cargo</span><input class="txt" id="cargo" placeholder="Ej: Consultora"></div>
+</div>
+<div class="row2">
+<div><span class="clbl">Empresa</span><input class="txt" id="empresa" placeholder="Ej: Nova Group"></div>
+<div><span class="clbl">Teléfono</span><input class="txt" id="telefono" placeholder="+54 9 ..."></div>
+</div>
+<div class="row2">
+<div><span class="clbl">Email</span><input class="txt" id="email" placeholder="tu@email.com"></div>
+<div><span class="clbl">Sitio web</span><input class="txt" id="web" placeholder="tuweb.com"></div>
+</div>
+<div class="row2">
+<div><span class="clbl">Instagram</span><input class="txt" id="instagram" placeholder="@tuusuario"></div>
+<div><span class="clbl">LinkedIn</span><input class="txt" id="linkedin" placeholder="linkedin.com/in/tuusuario"></div>
+</div>
+<span class="clbl">Ciudad / Dirección</span><input class="txt" id="direccion" placeholder="Córdoba, Argentina">
+<div class="row2">
+<div><span class="clbl">Color 1</span><input type="color" id="color1" value="#2563eb" style="width:100%;height:52px;border:1px solid #475569;border-radius:10px;background:#0f172a"></div>
+<div><span class="clbl">Color 2</span><input type="color" id="color2" value="#7c3aed" style="width:100%;height:52px;border:1px solid #475569;border-radius:10px;background:#0f172a"></div>
+</div>
+<div class="preview" id="preview">
+<div><div class="pv-co" id="pvCo">TU EMPRESA</div><div class="pv-name" id="pvName">Tu Nombre</div><div class="pv-role" id="pvRole">Tu cargo</div></div>
+<div class="pv-contact" id="pvContact"></div>
+</div>
+<div class="status" id="st5"></div>
+<button class="big big-green" id="btnGen" onclick="generate()">🔐 CREAR MI TARJETA</button>
+<div class="linkbox" id="linkBox"></div>
+<div id="saveArea" style="display:none">
+<a class="big big-green" id="btnOpen" href="#" target="_blank" rel="noopener">📱 ABRIR Y GUARDAR EN MI CELULAR</a>
+<button class="big big-gray" style="font-size:16px;padding:14px" onclick="copyLink()">📋 COPIAR EL ENLACE</button>
+<p class="mini">✅ Se abre Google para confirmar. Tocá <b>Save</b> / <b>Guardar</b> y listo.<br>
+En el celular puede decir <b>[TEST ONLY]</b>: es normal al principio, se guarda igual. Después, desde el mismo panel de Google, pedís que se quite ("Request publishing access").</p>
+</div>
+<div class="nav"><button class="back" onclick="go(4)">⬅ Atrás</button></div>
+</section>
+
+<p class="mini" style="text-align:center;margin-top:16px;margin-bottom:50px">Todo pasa en tu navegador. Tu clave no se sube a ningún lado.</p>
+</div>
+<div class="help">🆘 ¿Trabado? Foto de pantalla + mandámela y lo resolvemos</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TOTAL = 5;
+let step = 0;
+let sa = null;
+const $ = id => document.getElementById(id);
+const FIELDS = ['nombre','cargo','empresa','telefono','email','web','linkedin','instagram','direccion'];
+
+function go(n){
+  step = n;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  $('sc' + n).classList.add('on');
+  const lbl = n === 0 ? 'Para empezar' : 'Paso ' + n + ' de ' + TOTAL;
+  $('progLbl').textContent = lbl;
+  $('progFill').style.width = (n / TOTAL * 100) + '%';
+  try{ localStorage.setItem('mt-step', n); }catch(e){}
+  window.scrollTo(0, 0);
+  gate();
+}
+
+function gate(){
+  const issuer = $('issuer').value.replace(/\D/g, '');
+  $('nx1').disabled = issuer.length < 10;
+  $('nx2').disabled = !$('ck2').checked;
+  $('nx3').disabled = !sa;
+  $('nx4').disabled = !$('ck4').checked;
+}
+
+// ---- paso 1 ----
+$('issuer').addEventListener('input', () => {
+  gate(); save();
+  const raw = $('issuer').value.trim();
+  const v = raw.replace(/\D/g, '');
+  if(v.length >= 10 && /^[\d\s]+$/.test(raw)) {
+    show('st1', 'ok', '✅ ¡Perfecto! Tocá Siguiente.');
+  } else if(/[a-zA-Z]/.test(raw)) {
+    show('st1', 'err', '⚠️ Eso tiene letras. El número correcto SOLO tiene números (18 dígitos, como 3388000000023066256). Está en: menú izquierdo "Google Wallet API" → arriba de todo.');
+  } else if(raw.length > 0) {
+    show('st1', 'err', '⏳ Faltan números: llevás ' + v.length + '. Necesita 18 (todo seguido, sin letras).');
+  } else {
+    $('st1').className = 'status';
+  }
+});
+
+// ---- paso 3: archivo ----
+$('saFile').addEventListener('change', ev => {
+  const f = ev.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try{
+      const j = JSON.parse(e.target.result);
+      if(!j.private_key || !j.client_email) throw new Error(' formato');
+      sa = j;
+      $('saEmail').style.display = 'block';
+      $('saEmail').textContent = '✅ Clave cargada: ' + j.client_email;
+      $('inviteEmail').textContent = j.client_email;
+      show('st3', 'ok', '✅ ¡Clave lista! Tocá Siguiente.');
+      try{ localStorage.setItem('mt-sa', JSON.stringify(j)); }catch(e){}
+    }catch(err){
+      sa = null;
+      show('st3', 'err', '❌ Ese archivo no es el correcto. Buscá el que se descargó recién (termina en .json).');
+    }
+    gate();
+  };
+  r.readAsText(f);
+});
+
+function copyEmail(){
+  const t = $('inviteEmail').textContent;
+  if(!t || t.startsWith('Primero')){ toast('Primero cargá el archivo del paso anterior'); return; }
+  navigator.clipboard.writeText(t).then(() => toast('📋 Copiado'));
+}
+
+// ---- paso 5: tarjeta ----
+FIELDS.forEach(f => $(f).addEventListener('input', () => { preview(); save(); }));
+$('color1').addEventListener('input', () => { preview(); save(); });
+$('color2').addEventListener('input', () => { preview(); save(); });
+
+function preview(){
+  $('preview').style.background = `linear-gradient(135deg,${$('color1').value},${$('color2').value})`;
+  $('pvName').textContent = $('nombre').value || 'Tu Nombre';
+  $('pvRole').textContent = $('cargo').value || 'Tu cargo';
+  $('pvCo').textContent = ($('empresa').value || 'TU EMPRESA').toUpperCase();
+  const c = [];
+  if($('telefono').value) c.push('📞 ' + $('telefono').value);
+  if($('email').value) c.push('✉️ ' + $('email').value);
+  if($('web').value) c.push('🌐 ' + $('web').value);
+  $('pvContact').innerHTML = c.join('<br>');
+}
+
+function save(){
+  const d = {step, issuer: $('issuer').value, card: {}};
+  FIELDS.forEach(f => d.card[f] = $(f).value);
+  d.card.color1 = $('color1').value; d.card.color2 = $('color2').value;
+  d.ck2 = $('ck2').checked; d.ck4 = $('ck4').checked;
+  try{ localStorage.setItem('mt-all', JSON.stringify(d)); }catch(e){}
+}
+function restore(){
+  try{
+    const d = JSON.parse(localStorage.getItem('mt-all') || 'null');
+    if(d){
+      $('issuer').value = d.issuer || '';
+      if(d.card){ FIELDS.forEach(f => { if(d.card[f] != null) $(f).value = d.card[f]; });
+        if(d.card.color1) $('color1').value = d.card.color1;
+        if(d.card.color2) $('color2').value = d.card.color2; }
+      $('ck2').checked = !!d.ck2; $('ck4').checked = !!d.ck4;
+    }
+    const s = JSON.parse(localStorage.getItem('mt-sa') || 'null');
+    if(s && s.private_key){
+      sa = s;
+      $('saEmail').style.display = 'block';
+      $('saEmail').textContent = '✅ Clave guardada: ' + s.client_email;
+      $('inviteEmail').textContent = s.client_email;
+    }
+    const n = parseInt(localStorage.getItem('mt-step') || '0', 10);
+    if(n >= 0 && n <= 5) step = n;
+  }catch(e){}
+}
+
+// ---- firma ----
+function pemToBuf(pem){
+  const b64 = pem.replace(/-----(BEGIN|END) PRIVATE KEY-----/g, '').replace(/\s/g, '');
+  const bin = atob(b64);
+  const buf = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return buf.buffer;
+}
+function b64url(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function loc(v){ return {defaultValue: {language: 'es', value: v || ''}}; }
+
+async function generate(){
+  if(typeof crypto === 'undefined' || !crypto.subtle){
+    show('st5', 'err', '❌ Abrí este archivo con Chrome o Edge y probá de nuevo.');
+    return;
+  }
+  const issuer = $('issuer').value.replace(/\D/g, '');
+  if(issuer.length < 10){ show('st5', 'err', '❌ Volvé al paso 1 y pegá tu número.'); return; }
+  if(!sa){ show('st5', 'err', '❌ Volvé al paso 3 y cargá tu archivo.'); return; }
+  if(!$('nombre').value.trim()){ show('st5', 'err', '❌ Escribí tu nombre arriba.'); return; }
+
+  const btn = $('btnGen'); btn.disabled = true; btn.textContent = 'Firmando…';
+  try{
+    const key = await crypto.subtle.importKey(
+      'pkcs8', pemToBuf(sa.private_key),
+      {name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256'}, false, ['sign']);
+    const classId = issuer + '.tarjeta-personal';
+    const objId = classId + '.' + Date.now().toString(36);
+    const web = $('web').value.trim();
+    const webUri = web ? (web.startsWith('http') ? web : 'https://' + web) : '';
+    const now = Math.floor(Date.now() / 1000);
+    const claims = {
+      iss: sa.client_email, aud: 'google', origins: [], typ: 'savetowallet',
+      iat: now, exp: now + 3600,
+      payload: {
+        genericClasses: [{id: classId, issuerName: $('empresa').value || 'Tarjeta Profesional'}],
+        genericObjects: [{
+          id: objId, classId: classId, state: 'ACTIVE',
+          hexBackgroundColor: $('color1').value,
+          cardTitle: loc($('empresa').value || 'Tarjeta Profesional'),
+          header: loc($('nombre').value),
+          subheader: loc($('cargo').value),
+          textModulesData: [
+            {id: 'contacto', header: 'CONTACTO', body: 'Tel: ' + ($('telefono').value || '') + '\nEmail: ' + ($('email').value || '') + '\nWeb: ' + ($('web').value || '')},
+            {id: 'redes', header: 'REDES', body: 'LinkedIn: ' + ($('linkedin').value || '') + '\nInstagram: ' + ($('instagram').value || '')},
+            {id: 'direccion', header: 'DIRECCIÓN', body: $('direccion').value || ''}
+          ],
+          barcode: {type: 'QR_CODE', value: $('telefono').value || $('email').value || 'contacto'},
+          links: webUri ? [{uri: webUri, description: 'Web'}] : []
+        }]
+      }
+    };
+    const data = b64url(JSON.stringify({alg: 'RS256', typ: 'JWT'})) + '.' + b64url(JSON.stringify(claims));
+    const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(data));
+    let bin = '';
+    new Uint8Array(sig).forEach(b => bin += String.fromCharCode(b));
+    const token = data + '.' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const url = 'https://pay.google.com/gp/v/save/' + token;
+    $('linkBox').style.display = 'block';
+    $('linkBox').textContent = url;
+    $('btnOpen').href = url;
+    $('saveArea').style.display = 'block';
+    show('st5', 'ok', '✅ ¡Lista! Tocá el botón verde de abajo.');
+    $('btnOpen').scrollIntoView({behavior: 'smooth', block: 'center'});
+  }catch(err){
+    show('st5', 'err', '❌ Error: ' + err.message);
+  }finally{
+    btn.disabled = false; btn.textContent = '🔐 CREAR MI TARJETA';
+  }
+}
+
+function copyLink(){
+  const u = $('linkBox').textContent;
+  if(u) navigator.clipboard.writeText(u).then(() => toast('📋 Copiado'));
+}
+function show(id, cls, msg){ const el = $(id); el.className = 'status ' + cls; el.textContent = msg; }
+function toast(m){ const t = $('toast'); t.textContent = m; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2200); }
+
+restore(); preview(); go(step);
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu tarjeta para el celular</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#f1f5f9;min-height:100vh;padding:20px 14px;font-size:18px}
+.wrap{max-width:600px;margin:0 auto}
+h1{font-size:26px;text-align:center;margin-bottom:6px}
+.sub{text-align:center;color:#94a3b8;font-size:16px;margin-bottom:20px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:18px;padding:22px 18px;margin-bottom:16px}
+h2{font-size:20px;margin-bottom:12px}
+.clbl{display:block;font-size:14px;font-weight:800;color:#93c5fd;text-transform:uppercase;letter-spacing:.05em;margin:12px 0 4px}
+input.txt{width:100%;padding:15px 12px;border:1px solid #475569;border-radius:12px;background:#0f172a;color:#f1f5f9;font-size:18px;outline:none}
+input.txt:focus{border-color:#3b82f6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.preview{border-radius:18px;padding:20px;min-height:160px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;box-shadow:0 14px 32px rgba(0,0,0,.4);margin-top:16px}
+.pv-name{font-size:26px;font-weight:900}
+.pv-role{opacity:.92;font-size:15px;margin-top:4px}
+.pv-co{font-size:12px;opacity:.85;text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+.pv-contact{font-size:14px;opacity:.96;line-height:1.7}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:22px;font-size:22px;font-weight:900;cursor:pointer;margin-top:16px;text-align:center}
+.btn-green{background:#22c55e;color:#052e16}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.steps{display:none}
+.steps.on{display:block}
+.step{display:flex;gap:14px;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;margin-bottom:12px;align-items:flex-start}
+.num{background:#22c55e;color:#052e16;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex-shrink:0}
+.step-body{font-size:17px;line-height:1.6}
+.step-body b{color:#fff}
+.ok{display:none;background:#052e16;border:1px solid #166534;color:#4ade80;border-radius:14px;padding:16px;font-size:18px;font-weight:700;text-align:center;margin-top:14px}
+.ok.on{display:block}
+.hint{background:#1e3a5f;border:1px solid #1d4ed8;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.6;color:#bfdbfe;margin-top:12px}
+.mini{font-size:14px;color:#94a3b8;line-height:1.6;text-align:center;margin-top:14px}
+.help{position:fixed;left:0;right:0;bottom:0;background:#7c2d12;color:#fed7aa;text-align:center;font-size:15px;font-weight:700;padding:10px}
+.toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#f8fafc;color:#0f172a;padding:12px 20px;border-radius:999px;font-size:16px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;z-index:99}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>💳 Tu tarjeta para el celular</h1>
+<p class="sub">Completá tus datos → descargá la imagen → 3 toques en el celular. <b>Sin cuentas raras.</b></p>
+
+<div class="card">
+<h2>🎨 Tus datos</h2>
+<div class="row2">
+<div><span class="clbl">Tu nombre</span><input class="txt" id="nombre" placeholder="Ej: María González"></div>
+<div><span class="clbl">Tu cargo</span><input class="txt" id="cargo" placeholder="Ej: Consultora"></div>
+</div>
+<div class="row2">
+<div><span class="clbl">Empresa</span><input class="txt" id="empresa" placeholder="Ej: Nova Group"></div>
+<div><span class="clbl">Teléfono</span><input class="txt" id="telefono" placeholder="+54 9 ..."></div>
+</div>
+<div class="row2">
+<div><span class="clbl">Email</span><input class="txt" id="email" placeholder="tu@email.com"></div>
+<div><span class="clbl">Sitio web</span><input class="txt" id="web" placeholder="tuweb.com"></div>
+</div>
+<div class="row2">
+<div><span class="clbl">Instagram</span><input class="txt" id="instagram" placeholder="@tuusuario"></div>
+<div><span class="clbl">Ciudad</span><input class="txt" id="direccion" placeholder="Córdoba, Argentina"></div>
+</div>
+<div class="row2">
+<div><span class="clbl">Color 1</span><input type="color" id="color1" value="#2563eb" style="width:100%;height:54px;border:1px solid #475569;border-radius:10px;background:#0f172a"></div>
+<div><span class="clbl">Color 2</span><input type="color" id="color2" value="#7c3aed" style="width:100%;height:54px;border:1px solid #475569;border-radius:10px;background:#0f172a"></div>
+</div>
+
+<div class="preview" id="preview">
+<div>
+<div class="pv-co" id="pvCo">TU EMPRESA</div>
+<div class="pv-name" id="pvName">Tu Nombre</div>
+<div class="pv-role" id="pvRole">Tu cargo</div>
+</div>
+<div class="pv-contact" id="pvContact"></div>
+</div>
+
+<button class="btn btn-green" id="btnDl" onclick="download()">📥 DESCARGAR MI TARJETA</button>
+<div class="ok" id="okDl">✅ ¡Imagen guardada en tu compu! Ahora seguí con los 3 pasos de abajo.</div>
+</div>
+
+<div class="steps" id="steps">
+<h2 style="margin-bottom:14px">📱 Ahora, en tu celular (3 toques)</h2>
+
+<div class="step">
+<div class="num">1</div>
+<div class="step-body"><b>Mandate la imagen a tu celular.</b><br>La más fácil: abrí <b>WhatsApp</b> → mandala a vos mismo (o a tu propia número). También sirve por email.</div>
+</div>
+
+<div class="step">
+<div class="num">2</div>
+<div class="step-body"><b>Abrí la app Google Wallet</b> (la de Google, bolsillo).<br>Tocá el botón <b>＋ (más)</b> abajo a la derecha.</div>
+</div>
+
+<div class="step">
+<div class="num">3</div><div class="step-body"><b>Elegí "Todo lo demás"</b> (o "Everything else").<br>Seleccioná la imagen de tu tarjeta → tocá <b>Guardar</b>.</div>
+</div>
+
+<div class="hint">🎉 <b>¡Listo!</b> Tu tarjeta queda en el Wallet, con tu nombre y contacto. Si en el celular no ves "Todo lo demás", buscá <b>"Agregar pase"</b> o <b>"Imagen"</b> — varía un poco según el modelo.</div>
+</div>
+
+<p class="mini">Esta es la forma rápida y gratis para TU tarjeta.<br>Para vender tarjetas a otros clientes con datos automáticos, después activamos la versión completa.</p>
+</div>
+<div class="help">🆘 ¿Trabado? Foto de pantalla + mandámela</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const FIELDS = ['nombre','cargo','empresa','telefono','email','web','instagram','direccion'];
+
+function preview(){
+  $('preview').style.background = `linear-gradient(135deg,${$('color1').value},${$('color2').value})`;
+  $('pvName').textContent = $('nombre').value || 'Tu Nombre';
+  $('pvRole').textContent = $('cargo').value || 'Tu cargo';
+  $('pvCo').textContent = ($('empresa').value || 'TU EMPRESA').toUpperCase();
+  const c = [];
+  if($('telefono').value) c.push('📞 ' + $('telefono').value);
+  if($('email').value) c.push('✉️ ' + $('email').value);
+  if($('web').value) c.push('🌐 ' + $('web').value);
+  if($('instagram').value) c.push('📸 ' + $('instagram').value);
+  if($('direccion').value) c.push('📍 ' + $('direccion').value);
+  $('pvContact').innerHTML = c.join('<br>');
+}
+function save(){
+  const d = {};
+  FIELDS.forEach(f => d[f] = $(f).value);
+  d.color1 = $('color1').value; d.color2 = $('color2').value;
+  try{ localStorage.setItem('tarjeta-rapida', JSON.stringify(d)); }catch(e){}
+}
+function restore(){
+  try{
+    const d = JSON.parse(localStorage.getItem('tarjeta-rapida') || 'null');
+    if(d){ FIELDS.forEach(f => { if(d[f] != null) $(f).value = d[f]; });
+      if(d.color1) $('color1').value = d.color1;
+      if(d.color2) $('color2').value = d.color2; }
+  }catch(e){}
+}
+FIELDS.forEach(f => $(f).addEventListener('input', () => { preview(); save(); }));
+$('color1').addEventListener('input', () => { preview(); save(); });
+$('color2').addEventListener('input', () => { preview(); save(); });
+
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+
+async function download(){
+  const s = {};
+  FIELDS.forEach(f => s[f] = $(f).value.trim());
+  if(!s.nombre){ toast('Escribí tu nombre primero'); $('nombre').focus(); return; }
+
+  const c = document.createElement('canvas');
+  c.width = 1200; c.height = 760;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0,0,1200,760);
+  g.addColorStop(0, $('color1').value);
+  g.addColorStop(1, $('color2').value);
+  x.fillStyle = g;
+  rr(x,0,0,1200,760,40); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.13)';
+  x.beginPath(); x.arc(1060,90,200,0,Math.PI*2); x.fill();
+  x.beginPath(); x.arc(90,700,160,0,Math.PI*2); x.fill();
+
+  x.fillStyle = 'rgba(255,255,255,.9)';
+  x.font = '700 30px Arial';
+  x.fillText((s.empresa || 'TU EMPRESA').toUpperCase(), 70, 100);
+
+  x.fillStyle = '#fff';
+  x.font = '900 72px Arial';
+  x.fillText(s.nombre, 70, 220);
+  x.font = '400 36px Arial';
+  if(s.cargo) x.fillText(s.cargo, 70, 280);
+
+  x.font = '400 30px Arial';
+  let y = 520;
+  if(s.telefono){ x.fillText('📞  ' + s.telefono, 70, y); y += 56; }
+  if(s.email){ x.fillText('✉️  ' + s.email, 70, y); y += 56; }
+  if(s.web){ x.fillText('🌐  ' + s.web, 70, y); y += 56; }
+  if(s.instagram){ x.fillText('📸  ' + s.instagram, 70, y); y += 56; }
+  if(s.direccion){ x.fillText('📍  ' + s.direccion, 70, y); }
+
+  x.fillStyle = 'rgba(255,255,255,.75)';
+  x.font = '700 22px Arial';
+  x.fillText('Tarjeta digital', 70, 720);
+
+  c.toBlob(b => {
+    const u = URL.createObjectURL(b);
+    const a = document.createElement('a');
+    a.href = u;
+    a.download = 'mi-tarjeta.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(u), 2000);
+    $('okDl').classList.add('on');
+    $('steps').classList.add('on');
+    $('steps').scrollIntoView({behavior:'smooth', block:'start'});
+  }, 'image/png');
+}
+
+function toast(m){ const t = $('toast'); t.textContent = m; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2200); }
+
+restore(); preview();
+</script>
+</body>
+</html>
