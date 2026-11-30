@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="wc-build" content="v001">
+<meta name="wc-build" content="v002">
 <title>WalletCard Studio — Todo incluido</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -194,19 +194,28 @@ function downloadBlob(c,n,t){const b=new Blob([c],{type:t});const u=URL.createOb
 function exportDesign(){downloadBlob(JSON.stringify(getState(),null,2),`diseno-${val('empresa')||'cliente'}.json`,'application/json')}
 function importDesign(e){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{applyState(JSON.parse(t));toast('✅ Importado')}catch(_){toast('❌ Inválido')}})}
 function loadExample(){applyState({nombre:'María González',cargo:'Consultora Comercial',empresa:'Nova Group',telefono:'+54 9 351 555-1234',email:'maria@novagroup.com.ar',web:'www.novagroup.com.ar',linkedin:'linkedin.com/in/mariagonzalez',instagram:'@novagroup.ok',direccion:'Córdoba, Argentina',color1:'#2563eb',color2:'#7c3aed',plantilla:'corporativo',logo:null})}
+function buildPassLocal(s){
+return{formatVersion:1,passTypeIdentifier:"pass.walletcard.demo",serialNumber:"SN-"+Date.now(),teamIdentifier:"DEMO",organizationName:s.empresa||"Empresa",description:"Tarjeta profesional - "+(s.nombre||""),logoText:s.empresa||"",generic:{primaryFields:[{key:"name",label:"NOMBRE",value:s.nombre||""}],secondaryFields:[{key:"role",label:"CARGO",value:s.cargo||""},{key:"company",label:"EMPRESA",value:s.empresa||""}],auxiliaryFields:[{key:"phone",label:"TELÉFONO",value:s.telefono||""},{key:"email",label:"EMAIL",value:s.email||""}],backFields:[{key:"web",label:"WEB",value:s.web||""},{key:"linkedin",label:"LINKEDIN",value:s.linkedin||""},{key:"instagram",label:"INSTAGRAM",value:s.instagram||""},{key:"address",label:"DIRECCIÓN",value:s.direccion||""}]},barcodes:[{message:s.telefono||s.email||"contact",format:"PKBarcodeFormatQR",messageEncoding:"iso-8859-1"}]}};
+}
+function buildGoogleLocal(s){
+return{genericPass:{id:"DEMO."+Date.now(),classId:"DEMO",genericType:"GENERIC",cardBackgroundColor:(s.color1||"#2563eb").replace("#",""),texts:{header:"Tarjeta profesional",subheader:s.empresa||"",primaryValue:s.nombre||"",secondaryValue:s.cargo||""},barcode:{type:"QR_CODE",value:s.telefono||s.email||""},links:[{uri:s.web?("https://"+s.web.replace("https://","")):"https://example.com",description:"Web"}]}};
+}
 async function genApple(){
 const s=getState();
 try{const r=await fetch('/api/generate/apple',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(s)});
-if(r.headers.get('content-type')?.includes('pkpass')){const b=await r.blob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='tarjeta.pkpass';a.click();toast('🍎 .pkpass firmado descargado')}
-else{const j=await r.json();downloadBlob(JSON.stringify(j.pass_json,null,2),'pass.json','application/json');toast('🍎 pass.json demo — ver SETUP');alert(j.warning||'')}
-}catch(e){toast('❌ Error backend')}
+if(r.headers.get('content-type')?.includes('pkpass')){const b=await r.blob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='tarjeta.pkpass';a.click();toast('🍎 .pkpass firmado descargado');return}
+const j=await r.json();
+if(j.pass_json){downloadBlob(JSON.stringify(j.pass_json,null,2),'pass.json','application/json');toast('🍎 pass.json demo — ver SETUP');alert(j.warning||'');return}
+throw new Error('sin backend');
+}catch(e){downloadBlob(JSON.stringify(buildPassLocal(s),null,2),'pass.json','application/json');toast('🍎 pass.json generado localmente (sin servidor)')}
 }
 async function genGoogle(){
 const s=getState();
 try{const r=await fetch('/api/generate/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(s)});const j=await r.json();
-if(j.mode==='live'){navigator.clipboard?.writeText(j.save_link);alert('✅ Enlace Google Wallet copiado:\n'+j.save_link)}
-else{downloadBlob(JSON.stringify(j.payload,null,2),'google-pass.json','application/json');alert(j.warning||'Modo demo')}
-}catch(e){toast('❌ Error')}
+if(j.mode==='live'){navigator.clipboard?.writeText(j.save_link);alert('✅ Enlace Google Wallet copiado:\n'+j.save_link);return}
+if(j.payload){downloadBlob(JSON.stringify(j.payload,null,2),'google-pass.json','application/json');alert(j.warning||'Modo demo');return}
+throw new Error('sin backend');
+}catch(e){downloadBlob(JSON.stringify(buildGoogleLocal(s),null,2),'google-pass.json','application/json');toast('🤖 payload generado localmente (sin servidor)')}
 }
 async function pay(plan,amount){
 try{

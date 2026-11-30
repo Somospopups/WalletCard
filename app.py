@@ -13,7 +13,7 @@ from flask_cors import CORS
 app = Flask(__name__, static_folder='static', static_url_path='/static')
 CORS(app)
 
-VERSION = 'v001 · 30/11/2026'
+VERSION = 'v002 · 30/11/2026'
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, 'data')
 CERTS_DIR = os.path.join(BASE_DIR, 'certs')

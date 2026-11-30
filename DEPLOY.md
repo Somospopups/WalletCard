@@ -1,6 +1,16 @@
-# Publicar en internet — 3 opciones (de más fácil a más pro)
+# Publicar en internet — 4 opciones (de más fácil a más pro)
 
-Tu app ya funciona en local. Para vender de verdad necesitas una URL pública tipo `https://tu-app.railway.app`.
+Tu app ya funciona en local. Para vender de verdad necesitas una URL pública.
+
+## Opción 0 — GitHub Pages (ya activa, gratis, se actualiza sola)
+
+El workflow `.github/workflows/pages.yml` publica el **estudio** en:
+**https://somospopups.github.io/WalletCard/**
+
+- Cada vez que corrés `PUBLICAR.bat`, la web se actualiza en ~1 minuto
+- Funciona: editor, 20 plantillas, PNG, pass.json local, diseños en el navegador
+- NO puede: pagos Mercado Pago, passes firmados, páginas de cliente compartidas (eso necesita servidor)
+- Activación (una sola vez): **Settings → Pages → Source: GitHub Actions**
 
 ---
 

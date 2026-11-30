@@ -1,5 +1,7 @@
 # WalletCard Studio — TODO INCLUIDO
 
+🌐 **Estudio online:** https://somospopups.github.io/WalletCard/ (GitHub Pages, se actualiza con cada publicación)
+
 ## Qué tienes aquí
 - **App modelo** (`static/index.html`): editor + **20 plantillas** + vista previa + guardar diseños separados + exportar PNG/Apple/Google + precios + **botones de pago Mercado Pago**
 - **Backend** (`app.py`): guarda clientes en `data/designs.json`, firma Apple/Google si tienes certificados, **crea preferencias de pago Mercado Pago**, sirve página pública `/client/<id>`
